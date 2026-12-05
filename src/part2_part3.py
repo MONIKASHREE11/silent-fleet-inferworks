@@ -432,8 +432,8 @@ def build_call_list(
         proof = []
         complaint = ""
         if row["e01_count"] > 0:
-            cause.append("overload trips")
-            proof.append(f"{int(row['e01_count'])} E01 trips")
+            cause.append("E01 readings / hours in overload")
+            proof.append(f"{int(row['e01_count'])} E01 readings")
             proof.append(f"p99 load/rating={row['p99_load_rated_w']:.2f}")
             complaint = "The inverter switches off or trips when the load is high."
         if row["e03_count"] > 0:

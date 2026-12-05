@@ -1,0 +1,2 @@
+north_areas,south_areas,north_n,south_n,north_median_cuts,south_median_cuts,mann_whitney_u,p_value,significant_p_lt_0.05
+"Kadugodi, Kengeri, Peenya Industrial Area, Whitefield, Yelahanka","BTM Layout, Electronic City Phase 1, Jayanagar, Koramangala",25,18,214.0,90.0,302.0,0.0595730865086361,False

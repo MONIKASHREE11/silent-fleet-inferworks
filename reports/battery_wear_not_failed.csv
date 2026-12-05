@@ -1,0 +1,9 @@
+device_id,area,system_type,battery_age_days,deep_discharge_days,avg_daily_min_soc_pct,soh_trend_pct_per_month,temp_p95_c,imbalance_p95_mv,e01_count
+SV-0014,Indiranagar,solar_hybrid,514.0,365,18.03260273972603,-0.5227937633401919,34.8,56.0,146
+SV-0012,Peenya Industrial Area,solar_hybrid,576.0,171,28.709065934065936,-0.3117665080190349,32.1,27.0,4
+SV-0024,Jayanagar,solar_hybrid,749.0,92,25.852054794520548,-0.41482511082046003,31.8,35.0,3
+SV-0053,Yelahanka,solar_hybrid,552.0,60,44.41315068493151,-0.3515954432571705,33.1,32.0,85
+SV-0028,Whitefield,solar_hybrid,559.0,9,47.23643835616439,-0.33929734535058503,33.0,29.0,4
+SV-0035,BTM Layout,solar_hybrid,645.0,7,49.28383561643835,0.18450975003146664,31.6,52.0,3
+SV-0008,Electronic City Phase 1,solar_hybrid,670.0,6,47.017534246575345,-0.32370178991814397,32.3,29.0,5
+SV-0037,Sarjapur Road,solar_hybrid,469.0,6,50.21013698630138,0.1670856932257071,32.9,20.0,2

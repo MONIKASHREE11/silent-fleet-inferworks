@@ -1,0 +1,2 @@
+device_id,area,units_in_peenya,e01_readings,cut_count,longest_cut_minutes,average_daily_min_soc_pct,deep_discharge_days,first95_soc_hour,solar_lost_kwh_per_day,genuinely_fine
+SV-0049,Peenya Industrial Area,6,0,276,300.0,86.66931506849315,3,,,True

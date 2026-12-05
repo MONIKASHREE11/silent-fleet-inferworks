@@ -1,0 +1,4 @@
+device_id,area,model,regular_evening_drain,regular_solar_saturation,first95_soc_hour,avg_daily_min_soc_pct,deep_discharge_days,e01_count,runtime_short_vs_longest_cut
+SV-0041,BTM Layout,Suryavolt Aria Pro 1100,False,False,,98.07643835616439,0,0,False
+SV-0051,Koramangala,Suryavolt Aria Pro 1100,False,False,,98.1227397260274,0,0,False
+SV-0049,Peenya Industrial Area,Suryavolt Aria Pro 1100,False,False,,86.66931506849315,3,0,True

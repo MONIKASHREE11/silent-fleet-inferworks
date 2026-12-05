@@ -59,7 +59,19 @@
 - Estimated solar lost after full uses PV kWh from the first daily SOC 95% reading through 18:00.
 - Midday is 10:00 through 14:00 inclusive in IST.
 - A blank-setting hybrid is solar-first-like if its midday grid-draw share is no more than the fleet median for declared solar-first units; otherwise it is utility-first-like.
-- Call ranking: CALL NOW if E01 is at least 10 trips, E03 occurs, or estimated runtime is less than the longest cut and SOC reaches 20% or lower during cuts. CALL THIS WEEK if p99 load/rated is at least 1.20, p95 temperature is at least 45 C, or p95 imbalance is at least 100 mV. SALES OPPORTUNITY requires no E01, p99 load/rated below 1.10, and regular evening drain or regular solar saturation. MONITOR is the remaining group.
+- Call ranking: CALL NOW is reserved for the top 10 units by E01 hours. Severe E03 or runtime evidence can remain CALL NOW only if among that top set. CALL THIS WEEK includes weak E01 cases, p99 load/rated at least 1.20, p95 temperature at least 45 C, or p95 imbalance at least 100 mV. SALES OPPORTUNITY requires no E01, p99 load/rated below 1.10, and regular evening drain or regular solar saturation. MONITOR is the remaining group.
+- Verification update: CALL NOW contains the top 10 units ranked by E01 readings; one reading is a 5-minute snapshot, so hours are E01 readings x 5 / 60. Weak low-reading cases such as SV-0014 are moved to CALL THIS WEEK. Call text uses "E01 readings / hours in overload", p99, p99.9 and maximum load/rated_w.
 - Oversized rating flag: rated_w is at least 50% above p99 load and p99 load/rated is below 0.70. Undersized flag: p99 load/rated is at least 1.10 or E01 occurs.
 - Area ranking weights are: cut burden 35%, battery stress 20%, solar yield 15%, overload/load 20%, and grid-voltage risk 10%.
 - Market-test spread uses the per-unit eta-squared-type share: between-area mean variance divided by total per-unit variance.
+
+# Stage 1d verification rules
+
+- CALL NOW is limited to the top 10 units ranked by E01 reading count, with weak E01-only homes moved to CALL THIS WEEK.
+- E01 text is reported as "E01 readings / hours in overload", not as "trips". Each E01 reading represents a 5-minute instantaneous snapshot.
+- Load verification uses p99, p99.9 and maximum load divided by rated wattage.
+- Battery-wear qualification for unfailed homes requires deep-discharge days, a SOH trend, and battery age; not-failed means no E03 and no short runtime estimate versus the longest cut.
+- Flicker-splitting check: consecutive sub-50 V readings are grouped with an allowed 5-minute low-voltage recovery bridge; otherwise each run is separate.
+- North/north-west: Yelahanka, Peenya Industrial Area, Kengeri, Kadugodi and Whitefield.
+- South: Jayanagar, BTM Layout, Koramangala and Electronic City Phase 1.
+- Mann-Whitney significance is declared at p < 0.05 using area per-unit median cut counts.
