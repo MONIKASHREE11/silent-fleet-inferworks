@@ -97,6 +97,11 @@
 - Settings visit is shown only for a hybrid where the stage-3 health data shows regular solar saturation or a first-95% SOC hour at or before 11:00, or the entered setting is utility_first.
 - Nothing-new is the honest default where no measured overload, runtime shortage or ageing-battery trigger is present.
 - All external scheme/tariff claims must be rechecked against the linked official page and a real bill before a customer quote.
+- For a solar-hybrid, extra rooftop solar is not offered if the installed `pv_capacity_wp` is already at or above the same model's `max_pv_wp` in the catalogue. The result is shown as "panels already at maximum; battery is the bottleneck".
+- Battery-options monthly saving is estimated from health-card `solar_lost_kwh_per_day` times 30 days times tariff; a missing lost-solar value yields zero saving.
+- Battery runtime is calculated as the catalogue battery's `usable_kwh` divided by must-run watts in kW. It is shown beside the Peenya 300-minute typical-cut comparison.
+- For `area_type == Commercial`, the app shows "domestic tariff assumed" because no commercial tariff was verified.
+- Each modeled saving is accompanied by a plain saving formula; options with no modeled saving show "No modeled monthly saving; payback does not apply."
 
 ## Stage 4 sources
 

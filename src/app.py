@@ -178,11 +178,21 @@ display["monthly_saving_inr"] = display["monthly_saving_inr"].apply(
 display["budget_gap_inr"] = display["budget_gap_inr"].apply(
     lambda value: f"INR {value:,.0f}"
 )
+display["lost_solar_kwh_per_month"] = display["lost_solar_kwh_per_month"].apply(
+    lambda value: f"{float(value):.1f} kWh/month"
+)
+display["battery_runtime_hours"] = display["battery_runtime_hours"].apply(
+    lambda value: f"{float(value):.1f} h"
+)
+if str(device_row.get("area_type", "")).lower() == "commercial":
+    st.warning("domestic tariff assumed")
 st.dataframe(
     display[[
         "option", "cost_inr", "subsidy_inr", "cost_after_subsidy_inr",
         "monthly_saving_inr", "payback_display",
         "what_it_solves", "what_it_does_not_solve", "budget_gap_inr",
+        "lost_solar_kwh_per_month", "battery_runtime_hours",
+        "backup_vs_area_cut", "saving_formula",
     ]],
     use_container_width=True,
 )
