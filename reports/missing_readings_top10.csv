@@ -1,0 +1,11 @@
+device_id,system_type,firmware,number_of_rows,in_period_rows,out_of_period_rows,percent_readings_missing
+SV-0002,solar_hybrid,2.3.1,103455,103455,0,1.5839
+SV-0029,home_ups,1.4.2,103678,103678,0,1.3718
+SV-0012,solar_hybrid,2.3.1,104086,104086,0,0.9836
+SV-0054,solar_hybrid,2.3.1,104736,104496,240,0.5936
+SV-0047,home_ups,2.3.1,104634,104634,0,0.4623
+SV-0008,solar_hybrid,2.3.1,104647,104647,0,0.45
+SV-0025,home_ups,2.2.0,104650,104650,0,0.4471
+SV-0048,home_ups,1.4.2,104656,104656,0,0.4414
+SV-0026,home_ups,2.3.1,104660,104660,0,0.4376
+SV-0011,home_ups,2.3.1,104669,104669,0,0.429

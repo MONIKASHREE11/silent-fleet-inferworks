@@ -153,6 +153,11 @@ def add_suspicious_flags(frame: pd.DataFrame, devices: Optional[pd.DataFrame] = 
     if registry is not None:
         rated_w = out["device_id"].map(registry["rated_w"])
         pv_capacity = out["device_id"].map(registry["pv_capacity_wp"])
+        out["overload_candidate"] = (
+            numeric("load_power_w").notna()
+            & rated_w.notna()
+            & (numeric("load_power_w") > rated_w)
+        )
         out["load_above_150pct_rated_w"] = (
             numeric("load_power_w").notna() & rated_w.notna()
             & (numeric("load_power_w") > 1.5 * rated_w)
@@ -162,8 +167,15 @@ def add_suspicious_flags(frame: pd.DataFrame, devices: Optional[pd.DataFrame] = 
             & (numeric("pv_power_w") > 1.5 * pv_capacity)
         )
     else:
+        out["overload_candidate"] = False
         out["load_above_150pct_rated_w"] = False
         out["pv_above_150pct_rated_wp"] = False
+
+    out["in_period"] = (
+        out["timestamp"].notna()
+        & (out["timestamp"] >= PERIOD_START)
+        & (out["timestamp"] <= PERIOD_END)
+    )
 
     flag_columns = [column for column in out.columns if column.startswith("suspicious_")]
     flag_columns += ["load_above_150pct_rated_w", "pv_above_150pct_rated_wp"]
@@ -191,8 +203,9 @@ def data_quality_row(frame: pd.DataFrame, metadata: dict, registry_row: pd.Serie
     missing_intervals, longest_gap = gap_summary(frame)
     timestamps = frame["timestamp"].dropna()
     number_of_rows = len(frame)
+    in_period_rows = int(frame["in_period"].fillna(False).sum()) if "in_period" in frame else number_of_rows
     percent_missing = max(
-        0.0, 100 * (EXPECTED_READINGS - number_of_rows) / EXPECTED_READINGS
+        0.0, 100 * (EXPECTED_READINGS - in_period_rows) / EXPECTED_READINGS
     )
 
     row = {
@@ -200,6 +213,8 @@ def data_quality_row(frame: pd.DataFrame, metadata: dict, registry_row: pd.Serie
         "system_type": registry_row["system_type"],
         "firmware": registry_row["gateway_fw"],
         "number_of_rows": number_of_rows,
+        "in_period_rows": int(frame["in_period"].fillna(False).sum()) if "in_period" in frame else number_of_rows,
+        "out_of_period_rows": int((~frame["in_period"].fillna(False)).sum()) if "in_period" in frame else 0,
         "first_timestamp": timestamps.min() if len(timestamps) else pd.NaT,
         "last_timestamp": timestamps.max() if len(timestamps) else pd.NaT,
         "expected_readings": EXPECTED_READINGS,

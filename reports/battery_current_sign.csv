@@ -1,0 +1,16 @@
+system_type,firmware_format,battery_status,row_count,median_battery_current_a,sign_disagreement_rows,sign_disagreement_pct
+grid_tie_solar,2.x,charging,0,,0,0.0
+grid_tie_solar,2.x,discharging,0,,0,0.0
+grid_tie_solar,2.x,idle,0,,0,0.0
+home_ups,1.x,charging,43261,-3.17,0,0.0
+home_ups,1.x,discharging,8736,21.71,0,0.0
+home_ups,1.x,idle,889221,-0.34,0,0.0
+home_ups,2.x,charging,68104,-2.56,0,0.0
+home_ups,2.x,discharging,13429,19.15,0,0.0
+home_ups,2.x,idle,1593532,-0.44,0,0.0
+solar_hybrid,1.x,charging,56799,-7.24,0,0.0
+solar_hybrid,1.x,discharging,45556,12.71,0,0.0
+solar_hybrid,1.x,idle,211780,0.0,0,0.0
+solar_hybrid,2.x,charging,365761,-12.49,0,0.0
+solar_hybrid,2.x,discharging,571245,6.52,0,0.0
+solar_hybrid,2.x,idle,1364429,0.0,0,0.0

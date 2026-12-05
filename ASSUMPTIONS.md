@@ -25,3 +25,14 @@
 - Cycle count is suspicious below 0 or above 100000.
 - Load above 150% of `rated_w` and PV power above 150% of `pv_capacity_wp` are separately flagged for hardware sanity.
 - `is_valid` is false if any explicit flag is true on a row; empty values are not automatically invalid.
+- `in_period` is true only for timestamps from 2025-05-01 00:00:00 inclusive through 2026-04-30 23:59:59 inclusive in Asia/Kolkata.
+- Out-of-period readings are retained and flagged, excluded from time-based calculations, and counted as missing readings when computing `percent_readings_missing`.
+- Minor gaps are intervals more than 5 minutes and up to 15 minutes; notable gaps are more than 15 minutes and up to 60 minutes; major gaps are more than 60 minutes.
+- Gap classifications describe unknown recording gaps only. They are never interpreted as power outages.
+- `overload_candidate` is true when `load_power_w > rated_w`. It is not included in `is_valid`.
+- Clearly impossible load values are negative, or above 15000 W. These use existing `suspicious_load_power_w` flag and remain in the table.
+- A clearly impossible battery-temperature value is below -20 C or above 85 C.
+- A clearly impossible SOC value is below 0 percent or above 100 percent.
+- Battery-current sign is unchanged where the source format already follows charging-negative/discharging-positive semantics. Old-format `ibat` is inverted once.
+- Percentages for grid-voltage bands use readings with a non-empty `grid_voltage_v` as the denominator.
+- Grid-voltage bands are informational: below 50 V, 50 V through 180 V inclusive, and above 260 V.

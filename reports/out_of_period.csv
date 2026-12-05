@@ -1,0 +1,2 @@
+device_id,out_of_period_rows,first_out_of_period,last_out_of_period,median_spacing_minutes,in_period_rows
+SV-0054,240,2000-01-01 00:00:00+05:30,2000-01-01 19:55:00+05:30,5.0,104496
