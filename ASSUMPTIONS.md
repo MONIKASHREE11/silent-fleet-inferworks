@@ -75,3 +75,34 @@
 - North/north-west: Yelahanka, Peenya Industrial Area, Kengeri, Kadugodi and Whitefield.
 - South: Jayanagar, BTM Layout, Koramangala and Electronic City Phase 1.
 - Mann-Whitney significance is declared at p < 0.05 using area per-unit median cut counts.
+
+# Stage 4 assumptions and sources
+
+- Default must-run-load table: Fan 75 W, LED lights 120 W, Fridge 150 W, WiFi 15 W, TV 100 W, Laptop 65 W, Pump 750 W, AC 1500 W. The salesperson can edit watts and selected loads.
+- Demo monthly bills are illustrative inputs, not measured bills: SV-0043 INR 6,500, SV-0013 INR 5,000, and SV-0049 INR 3,000.
+- If units-used is known, monthly units come from that input. Otherwise monthly units are estimated as monthly bill divided by tariff.
+- Default tariff is INR 6.7/unit: 5.80 energy charge + 0.35 surcharge + 0.56 true-up. This is an estimate, not a verified BESCOM tariff or real-bill result.
+- Gruha Jyothi is modeled conservatively: when selected, the tool assumes no additional modeled solar electricity saving until eligibility and bill treatment are verified.
+- Solar yield is from the four grid-tie units in our telemetry: 124.16 kWh/kWp/month on average (SV-0003 127.86, SV-0010 122.17, SV-0040 128.66, SV-0042 117.95).
+- Monthly rooftop saving equals min(generated kWh, estimated billed units) times tariff.
+- Payback equals gross PV kit plus selected hybrid inverter, less PM Surya Ghar subsidy, divided by monthly saving. Zero/negative saving is reported as "does not pay back".
+- Roof area is converted to kWp as roof area / 8 square metres per kWp when kWp is not directly entered.
+- Lead-acid usable fraction is 50%; LFP usable fraction is 80%.
+- Battery required nominal usable kWh is must-run watts times cut hours. A battery product is selected from catalogue when it is the smallest usable-kWh option covering the requirement.
+- Peenya typical cut length defaults to 300 minutes, the area median cut length in the Stage 3 report.
+- Inverter upgrade is considered only when measured p99 load or must-run watts exceeds the current rated_w at 1.06 times. The 1.19 tolerance measured in E01 analysis is used for sizing the replacement rating.
+- PM Surya Ghar subsidy inputs are INR 30,000 at 1 kWp, INR 60,000 at 2 kWp, and INR 78,000 at 3 kWp or more. The application and rooftop eligibility remain to be checked.
+- Catalogue PV-kit price is INR 42,000/kWp; the tool uses catalogue prices only. The outside full-install 1 kWp quote of INR 1.2–1.3 lakh from the project brief is shown as a warning and is not mixed into payback.
+- Health-plan option is shown for battery age at least 3 years or declining SOH trend below -0.10%/month; otherwise AMC is shown.
+- Settings visit is shown only for a hybrid where the stage-3 health data shows regular solar saturation or a first-95% SOC hour at or before 11:00, or the entered setting is utility_first.
+- Nothing-new is the honest default where no measured overload, runtime shortage or ageing-battery trigger is present.
+- All external scheme/tariff claims must be rechecked against the linked official page and a real bill before a customer quote.
+
+## Stage 4 sources
+
+- PM Surya Ghar Muft Bijli Yojana: https://pmsuryaghar.gov.in/
+- Ministry of New and Renewable Energy scheme page: https://mnre.gov.in/en/pm-surya-ghar-muft-bijli-yojana/
+- BESCOM tariff-order page: https://bescom.co.in/en/tariff-orders/
+- Project catalogue: `data/catalogue.csv` (no external equipment price used).
+- Project telemetry: `data_clean/telemetry_clean.parquet` (valid, in-period rows only).
+- The INR 1.2–1.3 lakh outside 1 kWp quote is from the user-provided brief and was not independently source-verified.
