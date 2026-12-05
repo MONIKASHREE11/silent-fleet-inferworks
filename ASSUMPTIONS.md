@@ -38,3 +38,28 @@
 - Grid-voltage bands are informational: below 50 V, 50 V through 180 V inclusive, and above 260 V.
 - A battery-temperature reading of exactly -40 C is replaced only in `battery_temp_c_clean` with a missing value; `battery_temp_c` and `battery_temp_c_original` retain -40 C and `suspicious_battery_temp_c` remains true.
 - A battery-SOC reading of exactly 255 percent is replaced only in `battery_soc_pct_clean` with a missing value; `battery_soc_pct` and `battery_soc_pct_original` retain 255 and `suspicious_battery_soc_pct` remains true.
+
+# Stage 2 and Stage 3 assumptions and thresholds
+
+- Stage 2 and Stage 3 use only rows with `in_period == true` and `is_valid == true`.
+- Time-based calculations use clean SOC `battery_soc_pct_clean` and clean temperature `battery_temp_c_clean`.
+- A cut is one or more consecutive valid, in-period readings with `grid_voltage_v < 50 V`. A new cut starts after a 5-minute-or-longer time gap or a non-cut reading.
+- Cut duration bands are: up to 10 minutes, 10 to 60 minutes inclusive, and over 60 minutes. Duration uses 5-minute snapshots, with exact duration not asserted.
+- Low voltage is 50 V through 180 V inclusive; high voltage is 260 V or above.
+- Nominal lead-acid usable fraction is 50%; nominal LFP usable fraction is 80%.
+- Runtime estimates use nominal kWh from `system_voltage_v * battery_capacity_ah / 1000`, the stated usable fraction, and average valid load during cut readings.
+- A deep-discharge day has clean minimum SOC below 20%; deep-discharge count is the number of in-period dates on which this occurs.
+- Low-battery/floor concern uses E03 or SOC at or below 20%; E03 need not imply that SOC fell below 20 in the same snapshot.
+- High battery temperature threshold is 45 C; p95 temperature and hours above 45 C are reported.
+- High cell imbalance threshold is 100 mV for status language only.
+- Daily SOC depth is 100 minus that day's clean minimum SOC.
+- Cycle count monthly growth uses the valid, in-period first-to-last cycle count change divided by elapsed months (365/12, 30.4167 days).
+- SOH trend uses valid, in-period daily SOH averages and a linear slope by elapsed month. Units with fewer than 14 daily SOH observations are `cannot tell`.
+- Solar first-95% hour uses the first valid in-period reading per day with clean SOC at least 95%.
+- Estimated solar lost after full uses PV kWh from the first daily SOC 95% reading through 18:00.
+- Midday is 10:00 through 14:00 inclusive in IST.
+- A blank-setting hybrid is solar-first-like if its midday grid-draw share is no more than the fleet median for declared solar-first units; otherwise it is utility-first-like.
+- Call ranking: CALL NOW if E01 is at least 10 trips, E03 occurs, or estimated runtime is less than the longest cut and SOC reaches 20% or lower during cuts. CALL THIS WEEK if p99 load/rated is at least 1.20, p95 temperature is at least 45 C, or p95 imbalance is at least 100 mV. SALES OPPORTUNITY requires no E01, p99 load/rated below 1.10, and regular evening drain or regular solar saturation. MONITOR is the remaining group.
+- Oversized rating flag: rated_w is at least 50% above p99 load and p99 load/rated is below 0.70. Undersized flag: p99 load/rated is at least 1.10 or E01 occurs.
+- Area ranking weights are: cut burden 35%, battery stress 20%, solar yield 15%, overload/load 20%, and grid-voltage risk 10%.
+- Market-test spread uses the per-unit eta-squared-type share: between-area mean variance divided by total per-unit variance.

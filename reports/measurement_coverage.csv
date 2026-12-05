@@ -1,0 +1,4 @@
+system_type,unit_count,battery_soh_pct_units,battery_soh_pct_readings,battery_temp_c_clean_units,battery_temp_c_clean_readings,cell_imbalance_mv_units,cell_imbalance_mv_readings,fault_code_units,fault_code_readings,battery_status_units,battery_status_readings,battery_soc_pct_clean_units,battery_soc_pct_clean_readings,pv_power_w_units,pv_power_w_readings
+grid_tie_solar,4,0,0,0,0,0,0,4,418866,0,0,0,0,4,418866
+home_ups,25,0,0,25,2615744,0,0,16,1673570,25,2615744,25,2615744,0,0
+solar_hybrid,25,25,2614540,25,2614540,25,2614540,25,2614540,25,2614540,25,2614540,25,2614540
