@@ -1,0 +1,55 @@
+device_id,system_type,model,sku,rated_va,rated_w,wave_type,system_voltage_v,battery_chemistry,battery_capacity_ah,pv_capacity_wp,output_priority,charger_priority,install_date,battery_install_date,area,city,area_type,lat,lon,gateway_fw,app_connected
+SV-0001,home_ups,Suryavolt Aria 1100,ARIA-1100,950,760,modified_sine,12,lead_acid,150,0,,,2022-12-04,2023-01-21,Sarjapur Road,Bengaluru,Mixed,12.8989,77.6889,1.4.2,True
+SV-0002,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,3000,solar_first,solar_only,2024-08-31,2024-09-03,Koramangala,Bengaluru,Commercial,12.9287,77.6212,2.3.1,True
+SV-0003,grid_tie_solar,Suryavolt Helios GT 3K,HELIOS-GT-3K,3000,3000,pure_sine,,none,,3000,,,2024-05-13,,Jayanagar,Bengaluru,Residential,12.9277,77.5804,2.2.0,False
+SV-0004,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,50,4000,solar_first,solar_only,2024-05-15,2024-05-19,Sarjapur Road,Bengaluru,Mixed,12.8985,77.6872,2.3.1,False
+SV-0005,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,100,0,,,2023-11-23,2023-12-29,Yelahanka,Bengaluru,Residential,13.1021,77.5985,2.3.1,True
+SV-0006,home_ups,Suryavolt Aria Max 1600,ARIA-MAX-1600,1400,1120,pure_sine,24,lead_acid,100,0,,,2023-02-19,2023-02-21,Peenya Industrial Area,Bengaluru,Commercial,13.0359,77.5132,1.4.2,True
+SV-0007,solar_hybrid,Suryavolt Helios 2750,HELIOS-2750,2750,2200,pure_sine,24,lfp,100,1500,solar_first,solar_only,2024-02-14,2024-04-07,Marathahalli,Bengaluru,Mixed,12.9617,77.6991,2.3.1,True
+SV-0008,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,200,3000,solar_first,solar_only,2024-06-07,2024-06-29,Electronic City Phase 1,Bengaluru,IT Corridor,12.8467,77.6632,2.3.1,True
+SV-0009,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,100,0,,,2024-07-09,2024-08-19,Whitefield,Bengaluru,IT Corridor,12.9741,77.7508,2.3.1,True
+SV-0010,grid_tie_solar,Suryavolt Helios GT 3K,HELIOS-GT-3K,3000,3000,pure_sine,,none,,3000,,,2024-03-29,,Indiranagar,Bengaluru,Commercial,12.9808,77.6457,2.3.1,True
+SV-0011,home_ups,Suryavolt Aria Pro 1000,ARIA-PRO-1000,1000,800,pure_sine,12,lead_acid,100,0,,,2024-06-24,2024-08-20,Whitefield,Bengaluru,IT Corridor,12.9701,77.7535,2.3.1,False
+SV-0012,solar_hybrid,Suryavolt Helios 8750,HELIOS-8750,8750,7000,pure_sine,48,lfp,300,5000,solar_first,solar_only,2024-08-23,2024-10-01,Peenya Industrial Area,Bengaluru,Commercial,13.0295,77.5262,2.3.1,False
+SV-0013,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,50,4000,solar_first,solar_only,2024-02-05,2024-03-26,Kadugodi,Bengaluru,Residential,13.0044,77.7584,2.2.0,False
+SV-0014,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,2500,solar_first,solar_only,2024-10-24,2024-12-02,Indiranagar,Bengaluru,Commercial,12.9787,77.6405,2.3.1,True
+SV-0015,home_ups,Suryavolt Aria Connect 1650,ARIA-CONNECT-1650,1300,1040,pure_sine,24,lead_acid,150,0,,,2024-05-22,2024-05-30,Marathahalli,Bengaluru,Mixed,12.9642,77.6981,2.3.1,True
+SV-0016,solar_hybrid,Suryavolt Helios 1150,HELIOS-1150,1150,920,pure_sine,12,lfp,100,400,,,2023-09-23,2023-10-19,Jayanagar,Bengaluru,Residential,12.9247,77.5785,1.4.2,True
+SV-0017,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,50,1500,solar_first,solar_only,2024-04-22,2024-06-13,Marathahalli,Bengaluru,Mixed,12.9599,77.7042,2.3.1,True
+SV-0018,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,3000,utility_first,solar_and_utility,2024-07-04,2024-07-06,Yelahanka,Bengaluru,Residential,13.0976,77.6002,2.2.0,True
+SV-0019,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,50,4000,solar_first,solar_only,2024-03-11,2024-04-01,Whitefield,Bengaluru,IT Corridor,12.9662,77.7468,2.3.1,True
+SV-0020,home_ups,Suryavolt Aria 800,ARIA-800,775,620,modified_sine,12,lead_acid,100,0,,,2023-03-06,2023-03-18,Kengeri,Bengaluru,Semi-Urban,12.9215,77.4889,1.3.8,True
+SV-0021,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,3000,,,2023-11-16,2023-12-03,Electronic City Phase 1,Bengaluru,IT Corridor,12.8347,77.6819,2.3.1,True
+SV-0022,home_ups,Suryavolt Aria Max 1600,ARIA-MAX-1600,1400,1120,pure_sine,24,lead_acid,100,0,,,2023-05-28,2023-06-12,Kadugodi,Bengaluru,Residential,12.9865,77.7605,1.4.2,True
+SV-0023,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,100,1000,,,2022-11-02,2022-11-26,Kadugodi,Bengaluru,Residential,12.9995,77.7648,1.3.8,True
+SV-0024,solar_hybrid,Suryavolt Helios 2750,HELIOS-2750,2750,2200,pure_sine,24,lfp,200,2000,solar_first,solar_only,2024-03-07,2024-04-11,Jayanagar,Bengaluru,Residential,12.9194,77.5811,2.3.1,True
+SV-0025,home_ups,Suryavolt Aria Connect 1650,ARIA-CONNECT-1650,1300,1040,pure_sine,24,lead_acid,150,0,,,2023-04-08,2023-05-26,Whitefield,Bengaluru,IT Corridor,12.9622,77.7515,2.2.0,False
+SV-0026,home_ups,Suryavolt Aria Pro 1000,ARIA-PRO-1000,1000,800,pure_sine,12,lead_acid,150,0,,,2023-06-30,2023-08-04,Electronic City Phase 1,Bengaluru,IT Corridor,12.8365,77.6804,2.3.1,True
+SV-0027,home_ups,Suryavolt Aria Pro 2250,ARIA-PRO-2250,2250,1800,pure_sine,24,lead_acid,150,0,,,2024-10-28,2024-11-09,Koramangala,Bengaluru,Commercial,12.9296,77.6297,2.3.1,True
+SV-0028,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,200,3000,,,2024-09-21,2024-10-18,Whitefield,Bengaluru,IT Corridor,12.9698,77.7521,2.3.1,False
+SV-0029,home_ups,Suryavolt Aria 1100,ARIA-1100,950,760,modified_sine,12,lead_acid,150,0,,,2023-03-16,2023-04-30,Kengeri,Bengaluru,Semi-Urban,12.9131,77.479,1.4.2,True
+SV-0030,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,2500,solar_first,solar_only,2024-07-24,2024-09-07,Koramangala,Bengaluru,Commercial,12.9383,77.6236,2.2.0,True
+SV-0031,home_ups,Suryavolt Aria Connect 3750,ARIA-CONNECT-3750,3750,3000,pure_sine,48,lead_acid,150,0,,,2024-11-09,2024-12-18,Sarjapur Road,Bengaluru,Mixed,12.9012,77.6846,2.3.1,True
+SV-0032,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,100,500,,,2023-05-30,2023-05-31,Kengeri,Bengaluru,Semi-Urban,12.9145,77.4836,1.4.2,False
+SV-0033,home_ups,Suryavolt Aria 1100,ARIA-1100,950,760,modified_sine,12,lead_acid,100,0,,,2022-12-03,2023-01-25,Electronic City Phase 1,Bengaluru,IT Corridor,12.8355,77.6779,1.3.8,True
+SV-0034,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,100,600,solar_first,solar_and_utility,2024-08-27,2024-09-09,BTM Layout,Bengaluru,Residential,12.9176,77.6164,2.2.0,True
+SV-0035,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,200,3000,utility_first,solar_and_utility,2024-06-21,2024-07-24,BTM Layout,Bengaluru,Residential,12.9117,77.6076,2.3.1,True
+SV-0036,home_ups,Suryavolt Aria 1100,ARIA-1100,950,760,modified_sine,12,lead_acid,100,0,,,2023-04-20,2023-05-13,Peenya Industrial Area,Bengaluru,Commercial,13.0235,77.522,1.3.8,False
+SV-0037,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,200,3000,solar_first,solar_only,2024-12-04,2025-01-16,Sarjapur Road,Bengaluru,Mixed,12.8948,77.6906,2.3.1,True
+SV-0038,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,50,1500,solar_first,solar_only,2024-02-22,2024-04-11,Kengeri,Bengaluru,Semi-Urban,12.9133,77.4847,2.3.1,False
+SV-0039,home_ups,Suryavolt Aria Pro 1000,ARIA-PRO-1000,1000,800,pure_sine,12,lead_acid,150,0,,,2023-05-31,2023-07-13,Yelahanka,Bengaluru,Residential,13.101,77.5958,2.3.1,True
+SV-0040,grid_tie_solar,Suryavolt Helios GT 5K,HELIOS-GT-5K,5000,5000,pure_sine,,none,,5000,,,2024-08-28,,Koramangala,Bengaluru,Commercial,12.9438,77.6213,2.3.1,True
+SV-0041,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,150,0,,,2023-05-11,2023-05-18,BTM Layout,Bengaluru,Residential,12.9178,77.6074,2.3.1,True
+SV-0042,grid_tie_solar,Suryavolt Helios GT 5K,HELIOS-GT-5K,5000,5000,pure_sine,,none,,4000,,,2024-03-19,,Whitefield,Bengaluru,IT Corridor,12.9727,77.7495,2.3.1,True
+SV-0043,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,100,2000,solar_first,solar_only,2024-05-10,2024-06-12,Peenya Industrial Area,Bengaluru,Commercial,13.0317,77.5219,2.3.1,True
+SV-0044,solar_hybrid,Suryavolt Helios 1800,HELIOS-1800,1800,1440,pure_sine,24,lfp,50,1500,solar_first,solar_only,2024-08-30,2024-10-02,Electronic City Phase 1,Bengaluru,IT Corridor,12.8405,77.676,2.3.1,False
+SV-0045,home_ups,Suryavolt Aria Connect 1650,ARIA-CONNECT-1650,1300,1040,pure_sine,24,lead_acid,150,0,,,2022-12-23,2023-02-02,Jayanagar,Bengaluru,Residential,12.9204,77.5816,2.3.1,True
+SV-0046,home_ups,Suryavolt Aria 1100,ARIA-1100,950,760,modified_sine,12,lead_acid,150,0,,,2023-01-06,2023-01-14,Kadugodi,Bengaluru,Residential,12.9978,77.7664,1.3.8,True
+SV-0047,home_ups,Suryavolt Aria Connect 3750,ARIA-CONNECT-3750,3750,3000,pure_sine,48,lead_acid,150,0,,,2024-02-03,2024-02-11,Indiranagar,Bengaluru,Commercial,12.9736,77.6398,2.3.1,True
+SV-0048,home_ups,Suryavolt Aria 800,ARIA-800,775,620,modified_sine,12,lead_acid,100,0,,,2023-01-16,2023-01-18,BTM Layout,Bengaluru,Residential,12.918,77.61,1.4.2,True
+SV-0049,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,150,0,,,2022-12-07,2023-01-08,Peenya Industrial Area,Bengaluru,Commercial,13.0286,77.5247,2.2.0,True
+SV-0050,home_ups,Suryavolt Aria Pro 2250,ARIA-PRO-2250,2250,1800,pure_sine,24,lead_acid,150,0,,,2024-01-21,2024-03-07,Peenya Industrial Area,Bengaluru,Commercial,13.0201,77.5156,2.2.0,True
+SV-0051,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,150,0,,,2024-07-16,2024-07-20,Koramangala,Bengaluru,Commercial,12.936,77.6263,2.3.1,True
+SV-0052,home_ups,Suryavolt Aria Pro 1100,ARIA-PRO-1100,1100,880,pure_sine,12,lead_acid,150,0,,,2023-04-09,2023-04-28,Indiranagar,Bengaluru,Commercial,12.971,77.6382,2.3.1,True
+SV-0053,solar_hybrid,Suryavolt Helios 3750,HELIOS-3750,3750,3000,pure_sine,48,lfp,200,3000,solar_first,solar_only,2024-09-24,2024-10-25,Yelahanka,Bengaluru,Residential,13.1019,77.6011,2.3.1,True
+SV-0054,solar_hybrid,Suryavolt Helios 2750,HELIOS-2750,2750,2200,pure_sine,24,lfp,100,1500,solar_first,solar_only,2023-12-30,2024-01-26,Whitefield,Bengaluru,IT Corridor,12.9783,77.7495,2.3.1,True

@@ -1,0 +1,27 @@
+sku,category,product_name,rated_va,rated_w,system_voltage_v,wave_type,solar_input,max_pv_wp,smart_app,usable_kwh,price_inr,description
+ARIA-800,home_ups,Suryavolt Aria 800,775.0,620.0,12.0,modified_sine,False,0.0,False,,4800,"Entry backup for fans, lights, TV, router"
+ARIA-1100,home_ups,Suryavolt Aria 1100,950.0,760.0,12.0,modified_sine,False,0.0,False,,6200,"Everyday family backup: fans, lights, TV, laptop, mixer"
+ARIA-PRO-1000,home_ups,Suryavolt Aria Pro 1000,1000.0,800.0,12.0,pure_sine,False,0.0,False,,7600,"Pure sine wave, quiet; good for electronics and work-from-home"
+ARIA-PRO-1100,home_ups,Suryavolt Aria Pro 1100,1100.0,880.0,12.0,pure_sine,False,0.0,False,,8700,"Pure sine wave, fast charging"
+ARIA-MAX-1600,home_ups,Suryavolt Aria Max 1600,1400.0,1120.0,24.0,pure_sine,False,0.0,False,,11500,Larger homes with heavier appliances
+ARIA-CONNECT-1650,home_ups,Suryavolt Aria Connect 1650,1300.0,1040.0,24.0,pure_sine,False,0.0,True,,13200,App and voice-assistant control
+ARIA-PRO-2250,home_ups,Suryavolt Aria Pro 2250,2250.0,1800.0,24.0,pure_sine,False,0.0,True,,17500,"High load, long backup"
+ARIA-CONNECT-3750,home_ups,Suryavolt Aria Connect 3750,3750.0,3000.0,48.0,pure_sine,False,0.0,True,,34000,Flagship backup; can carry an inverter AC
+HELIOS-1150,solar_hybrid,Suryavolt Helios 1150,1150.0,920.0,12.0,pure_sine,True,600.0,True,,15500,Entry solar hybrid
+HELIOS-1800,solar_hybrid,Suryavolt Helios 1800,1800.0,1440.0,24.0,pure_sine,True,1500.0,True,,23500,Solar hybrid for mid-size homes
+HELIOS-2750,solar_hybrid,Suryavolt Helios 2750,2750.0,2200.0,24.0,pure_sine,True,2500.0,True,,33000,Solar hybrid for larger homes
+HELIOS-3750,solar_hybrid,Suryavolt Helios 3750,3750.0,3000.0,48.0,pure_sine,True,4000.0,True,,44000,"Solar hybrid, whole-home"
+HELIOS-8750,solar_hybrid,Suryavolt Helios 8750,8750.0,7000.0,48.0,pure_sine,True,6000.0,True,,108000,Commercial solar hybrid
+HELIOS-GT-3K,grid_tie_solar,Suryavolt Helios GT 3K,3000.0,3000.0,,pure_sine,True,3600.0,True,,42000,Grid-tie solar inverter (no battery)
+HELIOS-GT-5K,grid_tie_solar,Suryavolt Helios GT 5K,5000.0,5000.0,,pure_sine,True,6000.0,True,,62000,Grid-tie solar inverter (no battery)
+BAT-TUB-100,battery,TallTubular 100Ah 12V (lead-acid),,,12.0,,,,,0.96,11500,"Flooded tubular lead-acid, needs topping up"
+BAT-TUB-150,battery,TallTubular 150Ah 12V (lead-acid),,,12.0,,,,,1.44,14500,"Flooded tubular lead-acid, needs topping up"
+BAT-TUB-200,battery,TallTubular 200Ah 12V (lead-acid),,,12.0,,,,,1.92,18500,"Flooded tubular lead-acid, needs topping up"
+BAT-LFP-12-100,battery,LithiumCore 12V 100Ah (LFP),,,12.0,,,,,1.22,28000,"LFP with BMS, app-visible health"
+BAT-LFP-24-100,battery,LithiumCore 24V 100Ah (LFP),,,24.0,,,,,2.43,52000,"LFP with BMS, app-visible health"
+BAT-LFP-48-50,battery,LithiumCore 48V 50Ah (LFP),,,48.0,,,,,2.43,54000,"LFP with BMS, app-visible health"
+BAT-LFP-48-100,battery,LithiumCore 48V 100Ah (LFP),,,48.0,,,,,4.86,98000,"LFP with BMS, app-visible health"
+PV-KIT-1KW,solar_kit,"Rooftop panel kit, 1 kWp (panels, structure, cabling, installation)",,,,,,,,,42000,Per kWp; inverter not included
+SVC-HEALTH-PLAN,service,"Battery Health Plan, 1 year (remote monitoring + 2 visits)",,,,,,,,,2400,
+SVC-AMC,service,Annual maintenance contract,,,,,,,,,1800,
+SVC-CONFIG,service,Installer visit: settings audit and re-configuration,,,,,,,,,600,
