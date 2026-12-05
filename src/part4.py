@@ -203,18 +203,39 @@ def part4_options(
             )
         )
     )
-    if device_row["system_type"] in ["solar_hybrid"] and waste_solar:
+    e01_readings = (
+        float(pd.to_numeric(pd.Series([health_row.get("e01_count", 0)]), errors="coerce").fillna(0).iloc[0])
+        if health_row is not None
+        else 0.0
+    )
+    p99_load_rated = (
+        float(pd.to_numeric(pd.Series([health_row.get("p99_load_rated_w", np.nan)]), errors="coerce").iloc[0])
+        if health_row is not None
+        else np.nan
+    )
+    has_overload_evidence = e01_readings > 0 or (
+        pd.notna(p99_load_rated) and p99_load_rated >= 1.0
+    )
+    if has_overload_evidence or (
+        device_row["system_type"] == "solar_hybrid" and waste_solar
+    ):
         item = catalogue_lookup(catalogue, "SVC-CONFIG")
         cost = float(item["price_inr"])
         options.append({
-            "option": "Settings visit",
+            "option": "Settings and load visit (SVC-CONFIG)",
             "cost_inr": cost,
             "subsidy_inr": 0,
             "cost_after_subsidy_inr": cost,
             "monthly_saving_inr": 0,
-            "payback_months": "does not pay back",
-            "what_it_solves": "Checks charging/output priorities that waste solar or draw utility power.",
-            "what_it_does_not_solve": "Does not increase inverter rating or battery capacity.",
+            "saving_formula": "INR 0/month; this diagnostic visit does not itself reduce the bill.",
+            "payback_months": "fixes cause first",
+            "what_it_solves": (
+                "Checks installation settings and load behavior first, addressing "
+                "the cause of E01 readings or high p99 loading before hardware."
+                if has_overload_evidence
+                else "Checks charging/output priorities that waste solar or draw utility power."
+            ),
+            "what_it_does_not_solve": "Does not itself increase inverter rating or battery capacity.",
             "budget_gap_inr": max(0.0, cost - budget),
         })
 
@@ -619,16 +640,26 @@ def part4_options(
             float(value) if isinstance(value, (int, float)) else 1e9
         )
     )
-    table = table.sort_values(["payback_sort", "cost_after_subsidy_inr"]).drop(
-        columns=["payback_sort"]
+    table["option_priority"] = np.where(
+        table["option"] == "Buy nothing new",
+        0,
+        np.where(
+            table["option"] == "Settings and load visit (SVC-CONFIG)",
+            1,
+            2,
+        ),
+    )
+    table = table.sort_values(
+        ["option_priority", "payback_sort", "cost_after_subsidy_inr"]
+    ).drop(
+        columns=["payback_sort", "option_priority"]
     )
     return table
 
 
 def recommendation_line(table: pd.DataFrame) -> str:
-    affordable = table.loc[
-        (table["cost_after_subsidy_inr"] <= table["budget_gap_inr"].max() + 0)
-    ] if False else table
+    if table["option"].eq("Settings and load visit (SVC-CONFIG)").any():
+        return "Start with the INR 600 visit; hardware only if it still trips."
     nothing = table.loc[table["option"] == "Buy nothing new"]
     if len(nothing):
         return "Start with buy nothing new unless a measured shortage or overload is confirmed."

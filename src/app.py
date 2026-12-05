@@ -19,6 +19,7 @@ from src.part4 import (
     PEENYA_LONGEST_CUT_MINUTES,
     part4_options,
     peenya_roster,
+    recommendation_line,
 )
 
 
@@ -251,18 +252,11 @@ st.dataframe(
     use_container_width=True,
 )
 
-st.info(
-    "Recommendation: "
-    + (
-        "buy nothing new until a measured overload or shortage is confirmed."
-        if selected == "SV-0049"
-        else "address the measured overload or runtime/battery issue before buying only more panel capacity."
-    )
-)
+st.info(recommendation_line(options))
 
 st.subheader("Visible formula")
 st.latex(r"\text{Monthly saving} = \min(\text{generated kWh}, \text{billed units}) \times \text{tariff}")
-st.latex(r"\text{Payback months} = \frac{\text{cost before subsidy} - \text{subsidy}}{\text{monthly saving}")
+st.write("Payback months = (cost before subsidy - subsidy) / monthly saving")
 st.write(
     f"Grid-tie fleet yield: **{MONTHLY_YIELD_KWH_PER_KWP:.1f} kWh/kWp/month** "
     f"(124.16 mean of SV-0003, SV-0010, SV-0040, SV-0042)."
