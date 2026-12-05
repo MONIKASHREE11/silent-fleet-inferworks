@@ -78,7 +78,7 @@
 
 # Stage 4 assumptions and sources
 
-- Default must-run-load table: Fan 75 W, LED lights 120 W, Fridge 150 W, WiFi 15 W, TV 100 W, Laptop 65 W, Pump 750 W, AC 1500 W. The salesperson can edit watts and selected loads.
+- Editable load defaults are Fan 75 W, LED lights 120 W, Fridge 150 W, WiFi 15 W, TV 100 W, Laptop 65 W, Pump 750 W, and AC 1500 W. Only Fan, LED lights, Fridge, and WiFi are selected as must-run by default; TV, Laptop, Pump, and AC start unticked. The default must-run total is 360 W. The salesperson can edit every watt value and selection.
 - Demo monthly bills are illustrative inputs, not measured bills: SV-0043 INR 6,500, SV-0013 INR 5,000, and SV-0049 INR 3,000.
 - If units-used is known, monthly units come from that input. Otherwise monthly units are estimated as monthly bill divided by tariff.
 - Default tariff is INR 6.7/unit: 5.80 energy charge + 0.35 surcharge + 0.56 true-up. This is an estimate, not a verified BESCOM tariff or real-bill result.
@@ -88,7 +88,7 @@
 - Payback equals gross PV kit plus selected hybrid inverter, less PM Surya Ghar subsidy, divided by monthly saving. Zero/negative saving is reported as "does not pay back".
 - Roof area is converted to kWp as roof area / 8 square metres per kWp when kWp is not directly entered.
 - Lead-acid usable fraction is 50%; LFP usable fraction is 80%.
-- Battery required nominal usable kWh is must-run watts times cut hours. A battery product is selected from catalogue when it is the smallest usable-kWh option covering the requirement.
+- Battery need is estimated as must-run watts times median-cut hours. Existing usable kWh is read from the catalogue SKU matching installed chemistry, system voltage, and battery Ah. A replacement must have greater usable kWh than the existing bank; only the lowest-capacity larger product per available chemistry is shown. An add-alongside option uses a matching SKU for the existing chemistry, voltage, and Ah. Added usable kWh is the replacement's capacity minus the existing bank, or the full added product capacity for add-alongside. Zero-capacity or lower-capacity options are excluded.
 - Peenya typical cut length is 30 minutes, recomputed as the median of 1,648 individual Peenya cut-event durations. It replaces the earlier 300-minute median-per-unit approximation.
 - Inverter upgrade is considered only when measured p99 load or must-run watts exceeds the current rated_w at 1.06 times. The 1.19 tolerance measured in E01 analysis is used for sizing the replacement rating.
 - PM Surya Ghar subsidy inputs are INR 30,000 at 1 kWp, INR 60,000 at 2 kWp, and INR 78,000 at 3 kWp or more. The application and rooftop eligibility remain to be checked.
@@ -99,10 +99,10 @@
 - All external scheme/tariff claims must be rechecked against the linked official page and a real bill before a customer quote.
 - For a solar-hybrid, extra rooftop solar is not offered if the installed `pv_capacity_wp` is already at or above the same model's `max_pv_wp` in the catalogue. The result is shown as "panels already at maximum; battery is the bottleneck".
 - Battery-options monthly saving is estimated from health-card `solar_lost_kwh_per_day` times 30 days times tariff; a missing lost-solar value yields zero saving.
-- Battery runtime is calculated as the catalogue battery's `usable_kwh` divided by must-run watts in kW. It is shown beside the Peenya 300-minute typical-cut comparison.
+- Battery runtime is total usable bank capacity divided by must-run watts in kW. For replacement, total capacity is the replacement SKU; for add-alongside, it is existing plus added capacity. Runtime is compared to the Peenya 30-minute median and 100-minute 95th-percentile cut.
 - For `area_type == Commercial`, the app shows "domestic tariff assumed" because no commercial tariff was verified.
 - Peenya cut durations are recomputed from all individual valid in-period cut events: 1,648 events. Median 30 minutes, 75th percentile 50 minutes, 95th percentile 100 minutes, longest 305 minutes. "Typical" uses 30 minutes and "bad day" uses 100 minutes in battery runtime comparisons.
-- Battery extra usable kWh equals the catalogue battery's usable_kwh minus the existing battery bank's usable kWh. The daily recovered-solar cap is that extra usable kWh; monthly cap is extra usable kWh x 30 days. Lost-solar saving is min(lost solar kWh/day x 30, extra usable kWh x 30) x tariff.
+- Battery options report existing usable kWh, added usable kWh, and whether the SKU replaces or adds alongside the current bank. The daily recovered-solar cap is added usable kWh; monthly cap is added usable kWh x 30 days. Lost-solar saving is min(lost solar kWh/day x 30, added usable kWh x 30) x tariff. For SV-0013, BAT-LFP-48-100 replaces the 2.43 kWh existing bank for +2.43 kWh at INR 98,000; BAT-LFP-48-50 adds alongside for +2.43 kWh at INR 54,000.
 - For a 48 V hybrid, only BAT-LFP-48-50 and BAT-LFP-48-100 are eligible; 12 V lead-acid options are not offered.
 - Each modeled saving is accompanied by a plain saving formula; options with no modeled saving show "No modeled monthly saving; payback does not apply."
 

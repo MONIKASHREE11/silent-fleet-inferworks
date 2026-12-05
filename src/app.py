@@ -10,6 +10,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.part4 import (
+    DEFAULT_MUST_RUN_LOADS,
     DEFAULT_LOAD_WATTS,
     DEFAULT_TARIFF,
     MONTHLY_YIELD_KWH_PER_KWP,
@@ -133,15 +134,20 @@ with right:
     st.markdown("**Must-never-switch-off load watts**")
     load_rows = []
     for name, watts in DEFAULT_LOAD_WATTS.items():
-        checked = st.checkbox(name, value=(name in ["Fan", "LED lights", "Fridge", "WiFi"]))
+        load_col, watts_col = st.columns([1, 1])
+        checked = load_col.checkbox(
+            name,
+            value=(name in DEFAULT_MUST_RUN_LOADS),
+            key=f"must_run_{name}",
+        )
+        watts = watts_col.number_input(
+            f"{name} watts",
+            min_value=0,
+            value=watts,
+            step=25,
+            key=f"watts_{name}",
+        )
         if checked:
-            watts = st.number_input(
-                f"{name} watts",
-                min_value=0,
-                value=watts,
-                step=25,
-                key=f"watts_{name}",
-            )
             load_rows.append((name, watts))
     must_run = sum(watts for _, watts in load_rows)
     st.metric("Must-run watts", f"{must_run:.0f} W")
@@ -198,6 +204,14 @@ display["battery_runtime_hours"] = display["battery_runtime_hours"].apply(
 display["extra_usable_kwh"] = display["extra_usable_kwh"].apply(
     lambda value: f"{float(value):.2f} kWh"
 )
+for column in [
+    "existing_usable_kwh",
+    "added_usable_kwh",
+    "option_total_usable_kwh",
+]:
+    display[column] = display[column].apply(
+        lambda value: f"{float(value):.2f} kWh"
+    )
 display["recoverable_lost_solar_kwh_per_month"] = display[
     "recoverable_lost_solar_kwh_per_month"
 ].apply(
@@ -212,7 +226,9 @@ st.dataframe(
         "what_it_solves", "what_it_does_not_solve", "budget_gap_inr",
         "lost_solar_kwh_per_month", "battery_runtime_hours",
         "backup_vs_area_cut", "saving_formula",
-        "extra_usable_kwh", "recoverable_lost_solar_kwh_per_month",
+        "battery_sku", "battery_action", "existing_usable_kwh",
+        "added_usable_kwh", "option_total_usable_kwh",
+        "recoverable_lost_solar_kwh_per_month",
     ]],
     use_container_width=True,
 )
