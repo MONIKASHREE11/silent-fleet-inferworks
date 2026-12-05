@@ -171,6 +171,15 @@ def add_suspicious_flags(frame: pd.DataFrame, devices: Optional[pd.DataFrame] = 
         out["load_above_150pct_rated_w"] = False
         out["pv_above_150pct_rated_wp"] = False
 
+    out["battery_temp_c_original"] = numeric("battery_temp_c").copy()
+    out["battery_soc_pct_original"] = numeric("battery_soc_pct").copy()
+    out["battery_temp_c_clean"] = numeric("battery_temp_c").mask(
+        numeric("battery_temp_c") == -40
+    )
+    out["battery_soc_pct_clean"] = numeric("battery_soc_pct").mask(
+        numeric("battery_soc_pct") == 255
+    )
+
     out["in_period"] = (
         out["timestamp"].notna()
         & (out["timestamp"] >= PERIOD_START)

@@ -1,0 +1,7 @@
+err_value,device_id,row_count,special_median_load_rated_w,special_median_grid_voltage_v,special_median_battery_soc_pct,special_battery_status_modes,normal_median_load_rated_w,normal_median_grid_voltage_v,normal_median_battery_soc_pct,normal_battery_status_modes
+17,SV-0016,36,0.20326086956521738,231.05,19.5,"idle, charging",0.20326086956521738,231.3,19.8,"idle, charging"
+33,SV-0016,43,0.20217391304347826,230.3,19.8,"idle, charging",0.20326086956521738,231.3,19.8,"idle, charging"
+17,SV-0023,38,0.309375,225.35000000000002,19.65,"idle, charging",0.3125,226.2,19.5,"idle, charging"
+33,SV-0023,46,0.3055555555555556,226.14999999999998,19.7,"idle, charging",0.3125,226.2,19.5,"idle, charging"
+17,SV-0032,43,0.19722222222222222,224.6,19.7,"idle, discharging",0.21666666666666667,224.2,19.6,"idle, discharging"
+33,SV-0032,29,0.21458333333333332,224.8,19.7,"idle, charging",0.21666666666666667,224.2,19.6,"idle, discharging"

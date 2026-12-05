@@ -36,3 +36,5 @@
 - Battery-current sign is unchanged where the source format already follows charging-negative/discharging-positive semantics. Old-format `ibat` is inverted once.
 - Percentages for grid-voltage bands use readings with a non-empty `grid_voltage_v` as the denominator.
 - Grid-voltage bands are informational: below 50 V, 50 V through 180 V inclusive, and above 260 V.
+- A battery-temperature reading of exactly -40 C is replaced only in `battery_temp_c_clean` with a missing value; `battery_temp_c` and `battery_temp_c_original` retain -40 C and `suspicious_battery_temp_c` remains true.
+- A battery-SOC reading of exactly 255 percent is replaced only in `battery_soc_pct_clean` with a missing value; `battery_soc_pct` and `battery_soc_pct_original` retain 255 and `suspicious_battery_soc_pct` remains true.
