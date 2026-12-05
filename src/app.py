@@ -189,6 +189,12 @@ display["cost_inr"] = display["cost_inr"].apply(lambda value: f"INR {value:,.0f}
 display["cost_after_subsidy_inr"] = display["cost_after_subsidy_inr"].apply(
     lambda value: f"INR {value:,.0f}"
 )
+display["subsidy_display"] = display.apply(
+    lambda row: row["subsidy_note"]
+    if row["subsidy_note"]
+    else f"INR {float(row['subsidy_inr']):,.0f}",
+    axis=1,
+)
 display["monthly_saving_inr"] = display["monthly_saving_inr"].apply(
     lambda value: f"INR {value:,.0f}"
 )
@@ -197,6 +203,16 @@ display["budget_gap_inr"] = display["budget_gap_inr"].apply(
 )
 display["lost_solar_kwh_per_month"] = display["lost_solar_kwh_per_month"].apply(
     lambda value: f"{float(value):.1f} kWh/month"
+)
+for column in [
+    "solar_potential_kwh_per_month",
+    "solar_saving_cap_kwh_per_month",
+]:
+    display[column] = display[column].apply(
+        lambda value: f"{float(value):.1f} kWh/month"
+    )
+display["added_kwp"] = display["added_kwp"].apply(
+    lambda value: f"{float(value):.2f} kWp"
 )
 display["battery_runtime_hours"] = display["battery_runtime_hours"].apply(
     lambda value: f"{float(value):.1f} h"
@@ -221,9 +237,11 @@ if str(device_row.get("area_type", "")).lower() == "commercial":
     st.warning("domestic tariff assumed")
 st.dataframe(
     display[[
-        "option", "cost_inr", "subsidy_inr", "cost_after_subsidy_inr",
+        "option", "added_kwp", "cost_inr", "subsidy_display",
+        "cost_after_subsidy_inr",
         "monthly_saving_inr", "payback_display",
         "what_it_solves", "what_it_does_not_solve", "budget_gap_inr",
+        "solar_potential_kwh_per_month", "solar_saving_cap_kwh_per_month",
         "lost_solar_kwh_per_month", "battery_runtime_hours",
         "backup_vs_area_cut", "saving_formula",
         "battery_sku", "battery_action", "existing_usable_kwh",

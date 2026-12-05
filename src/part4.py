@@ -226,6 +226,16 @@ def part4_options(
         compatible = compatible_batteries(catalogue, system_voltage)
         installed_capacity_ah = float(device_row["battery_capacity_ah"])
         installed_chemistry = str(device_row["battery_chemistry"]).lower()
+        battery_status = (
+            str(health_row.get("battery_status", "")).lower()
+            if health_row is not None
+            else ""
+        )
+        battery_is_bottleneck = battery_status in {"watch", "act"} or (
+            health_row is not None
+            and bool(health_row.get("regular_solar_saturation", False))
+        )
+        hide_add_on = current_usable_kwh >= 4.86 and not battery_is_bottleneck
 
         battery_choices = []
         installed_is_lfp = "lithiumcore" in str(installed_battery["product_name"]).lower()
@@ -263,7 +273,7 @@ def part4_options(
             errors="coerce",
         )
         add_pack = matching_pack.loc[matching_ah == installed_capacity_ah]
-        if not add_pack.empty:
+        if not add_pack.empty and not hide_add_on:
             battery = add_pack.iloc[0]
             added_kwh = float(battery["usable_kwh"])
             battery_choices.append(
@@ -346,15 +356,20 @@ def part4_options(
         )
         if inverter is not None:
             cost = float(inverter["price_inr"])
+            sku = str(inverter["sku"])
+            qualifier = " (commercial)" if sku == "HELIOS-8750" else ""
             options.append({
-                "option": "Inverter upgrade",
+                "option": f"Inverter upgrade: {sku}{qualifier}",
                 "cost_inr": cost,
                 "subsidy_inr": 0,
                 "cost_after_subsidy_inr": cost,
                 "monthly_saving_inr": 0,
                 "payback_months": "does not pay back",
-                "what_it_solves": f"Raises output capacity toward at least {needed_w:.0f} W.",
-                "what_it_does_not_solve": "Does not increase battery runtime or lower grid-bill costs.",
+                "what_it_solves": (
+                    f"Fixes overload by raising output capacity toward at least "
+                    f"{needed_w:.0f} W with catalogue SKU {sku}{qualifier}."
+                ),
+                "what_it_does_not_solve": "Saves no money; does not increase battery runtime or lower grid-bill costs.",
                 "budget_gap_inr": max(0.0, cost - budget),
             })
 
@@ -362,13 +377,112 @@ def part4_options(
         catalogue["category"].isin(["solar_hybrid", "grid_tie_solar"])
         & (catalogue["product_name"] == device_row["model"])
     ]
-    at_model_max_pv = False
-    if len(model_row) and device_row["system_type"] in ["solar_hybrid", "grid_tie_solar"]:
-        max_pv = pd.to_numeric(model_row.iloc[0]["max_pv_wp"], errors="coerce")
-        installed_pv = pd.to_numeric(pd.Series([device_row["pv_capacity_wp"]]), errors="coerce").iloc[0]
-        at_model_max_pv = pd.notna(max_pv) and pd.notna(installed_pv) and installed_pv >= max_pv
+    max_pv_wp = (
+        pd.to_numeric(model_row.iloc[0]["max_pv_wp"], errors="coerce")
+        if len(model_row)
+        else np.nan
+    )
+    installed_pv_wp = pd.to_numeric(
+        pd.Series([device_row.get("pv_capacity_wp", np.nan)]), errors="coerce"
+    ).iloc[0]
+    has_existing_hybrid_panels = (
+        device_row["system_type"] == "solar_hybrid"
+        and pd.notna(installed_pv_wp)
+        and installed_pv_wp > 0
+    )
+    at_model_max_pv = (
+        pd.notna(max_pv_wp)
+        and pd.notna(installed_pv_wp)
+        and installed_pv_wp >= max_pv_wp
+    )
 
-    if roof_kwp > 0 and at_model_max_pv:
+    if roof_kwp > 0 and has_existing_hybrid_panels and at_model_max_pv:
+        options.append({
+            "option": "Panels already at maximum",
+            "cost_inr": 0,
+            "subsidy_inr": 0,
+            "subsidy_note": "",
+            "cost_after_subsidy_inr": 0,
+            "monthly_saving_inr": 0,
+            "payback_months": "panels already at maximum; battery is the bottleneck",
+            "added_kwp": 0,
+            "lost_solar_kwh_per_month": 0,
+            "solar_saving_cap_kwh_per_month": 0,
+            "battery_runtime_hours": 0,
+            "backup_vs_area_cut": "Battery capacity is the next bottleneck.",
+            "saving_formula": "No extra panels assumed because installed PV is already at the model maximum.",
+            "what_it_solves": "Panels already at maximum; battery is the bottleneck.",
+            "what_it_does_not_solve": "Does not add more panels or prove a battery upgrade is sufficient.",
+            "budget_gap_inr": 0,
+        })
+    elif roof_kwp > 0 and has_existing_hybrid_panels and pd.notna(max_pv_wp):
+        added_kwp = max(0.0, (float(max_pv_wp) - float(installed_pv_wp)) / 1000)
+        if added_kwp > 0:
+            pv_price_per_kwp = float(
+                catalogue_lookup(catalogue, "PV-KIT-1KW")["price_inr"]
+            )
+            cost = pv_price_per_kwp * added_kwp
+            lost_solar_kwh_per_month = (
+                float(health_row["solar_lost_kwh_per_day"]) * 30
+                if health_row is not None
+                and "solar_lost_kwh_per_day" in health_row
+                and pd.notna(health_row["solar_lost_kwh_per_day"])
+                else 0.0
+            )
+            solar_saving_cap = min(lost_solar_kwh_per_month, monthly_units)
+            potential_generation = added_kwp * MONTHLY_YIELD_KWH_PER_KWP
+            recovered_kwh = min(potential_generation, solar_saving_cap)
+            monthly_saving = (
+                0.0 if gruha_jyothi else recovered_kwh * tariff
+            )
+            payback = (
+                cost / monthly_saving
+                if monthly_saving > 0
+                else "does not pay back"
+            )
+            saving_formula = (
+                f"min({added_kwp:.2f} kWp x "
+                f"{MONTHLY_YIELD_KWH_PER_KWP:.2f} kWh/kWp/month, "
+                f"measured lost solar {lost_solar_kwh_per_month:.2f} kWh/month, "
+                f"billed units {monthly_units:.2f}) = {recovered_kwh:.2f} "
+                f"kWh/month x INR {tariff:.2f}/kWh = "
+                f"INR {monthly_saving:.0f}/month"
+            )
+            if gruha_jyothi:
+                saving_formula = (
+                    "No additional solar saving modeled under Gruha Jyothi; "
+                    + saving_formula
+                )
+            options.append({
+                "option": "Add panels",
+                "added_kwp": added_kwp,
+                "cost_inr": cost,
+                "subsidy_inr": 0,
+                "subsidy_note": "unverified for add-on panels (excluded from payback)",
+                "cost_after_subsidy_inr": cost,
+                "monthly_saving_inr": monthly_saving,
+                "payback_months": payback,
+                "lost_solar_kwh_per_month": lost_solar_kwh_per_month,
+                "solar_potential_kwh_per_month": potential_generation,
+                "solar_saving_cap_kwh_per_month": solar_saving_cap,
+                "recoverable_lost_solar_kwh_per_month": recovered_kwh,
+                "battery_runtime_hours": 0,
+                "backup_vs_area_cut": "No inverter is added; existing hybrid inverter is retained.",
+                "saving_formula": saving_formula,
+                "what_it_solves": (
+                    f"Adds {added_kwp:.2f} kWp up to the model's catalogue PV "
+                    f"maximum; cost is INR {pv_price_per_kwp:.0f}/kWp. "
+                    f"Monthly saving is capped at {solar_saving_cap:.2f} kWh "
+                    f"from measured lost solar and billed units."
+                ),
+                "what_it_does_not_solve": (
+                    "No new inverter is included. Add-on-panel subsidy is "
+                    "unverified and excluded from payback; extra panels cannot "
+                    "recover more than measured lost solar."
+                ),
+                "budget_gap_inr": max(0.0, cost - budget),
+            })
+    elif roof_kwp > 0 and at_model_max_pv:
         options.append({
             "option": "Panels already at maximum",
             "cost_inr": 0,
@@ -458,6 +572,10 @@ def part4_options(
 
     table = pd.DataFrame(options)
     for column, default in [
+        ("subsidy_note", ""),
+        ("added_kwp", 0.0),
+        ("solar_potential_kwh_per_month", 0.0),
+        ("solar_saving_cap_kwh_per_month", 0.0),
         ("lost_solar_kwh_per_month", 0.0),
         ("recoverable_lost_solar_kwh_per_month", 0.0),
         ("existing_usable_kwh", 0.0),
@@ -477,6 +595,13 @@ def part4_options(
     ).replace(
         "", "No modeled monthly saving; payback does not apply."
     )
+    table["subsidy_note"] = table["subsidy_note"].fillna("")
+    for column in [
+        "added_kwp",
+        "solar_potential_kwh_per_month",
+        "solar_saving_cap_kwh_per_month",
+    ]:
+        table[column] = pd.to_numeric(table[column], errors="coerce").fillna(0.0)
     table["lost_solar_kwh_per_month"] = pd.to_numeric(
         table["lost_solar_kwh_per_month"], errors="coerce"
     ).fillna(0.0)
