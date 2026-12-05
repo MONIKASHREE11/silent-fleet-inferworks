@@ -1,0 +1,27 @@
+# Stage 1 assumptions and rules
+
+- The reporting period is 2025-05-01 00:00 IST through 2026-04-30 23:59:59 IST, with 365 days and 105,120 expected 5-minute readings per unit.
+- Telemetry timestamps are interpreted in Asia/Kolkata. Old-format Unix seconds are UTC by definition and are converted to Asia/Kolkata.
+- Exact duplicate rows are counted and removed after format conversion. Out-of-order rows are counted in the original file order before sorting.
+- A gap means two retained unique timestamps more than 5 minutes apart. `5_minute_gaps` counts missing 5-minute slots inside those gaps, not extra readings or gateway downtime by itself.
+- Wi-Fi/gateway gaps are marked unknown and are not assumed to be power outages.
+- Empty telemetry values remain empty. They are not converted to zero or deleted.
+- Old `ibat` is multiplied by -1: positive becomes charging and negative becomes discharging in the unified format.
+- Old `tbat` Fahrenheit is converted to Celsius as `(F - 32) * 5 / 9`.
+- Old `err` values 0 through 6 map to E00 through E06. Blank, non-numeric, and undocumented values map to `UNKNOWN`; the count is reported separately.
+- Old `state` values CHG, DSG, and IDLE map to charging, discharging, and idle.
+- Old `unit` values without a hyphen are mapped to `SV-####`.
+- Suspicious but not necessarily impossible is not deleted. Rule flags are retained in `data_clean/telemetry_clean.parquet`.
+- Timestamp is suspicious outside the stated period or when it cannot be parsed.
+- Grid voltage is suspicious below 0 V or above 300 V.
+- Grid power is suspicious below -15 kW or above 15 kW.
+- PV power is suspicious below 0 W or above 10 kW.
+- Load power is suspicious below 0 W or above 15 kW.
+- Battery voltage is suspicious below 5 V or above 70 V.
+- Battery current is suspicious below -1000 A or above 1000 A.
+- Battery SOC and SOH are suspicious outside 0% to 100%.
+- Battery temperature is suspicious below -20 C or above 85 C.
+- Cell imbalance is suspicious below 0 mV or above 500 mV.
+- Cycle count is suspicious below 0 or above 100000.
+- Load above 150% of `rated_w` and PV power above 150% of `pv_capacity_wp` are separately flagged for hardware sanity.
+- `is_valid` is false if any explicit flag is true on a row; empty values are not automatically invalid.
