@@ -6,7 +6,10 @@ import numpy as np
 
 
 MONTHLY_YIELD_KWH_PER_KWP = 124.16346770833333
-PEENYA_TYPICAL_CUT_MINUTES = 300
+PEENYA_MEDIAN_CUT_MINUTES = 30
+PEENYA_P95_CUT_MINUTES = 100
+PEENYA_P75_CUT_MINUTES = 50
+PEENYA_LONGEST_CUT_MINUTES = 305
 DEFAULT_TARIFF = 6.7
 LEAD_ACID_USABLE_FRACTION = 0.50
 LFP_USABLE_FRACTION = 0.80
@@ -78,6 +81,7 @@ def choose_battery_option(
     battery_chemistry: str,
     required_kwh: float,
     catalogue: pd.DataFrame,
+    system_voltage_v: float,
 ) -> pd.Series | None:
     batteries = catalogue.loc[
         (catalogue["category"] == "battery")
@@ -88,9 +92,15 @@ def choose_battery_option(
         batteries = batteries.loc[
             batteries["product_name"].str.contains("LithiumCore", case=False, na=False)
         ]
+        batteries = batteries.loc[
+            pd.to_numeric(batteries["system_voltage_v"], errors="coerce") == system_voltage_v
+        ]
     else:
         batteries = batteries.loc[
             batteries["product_name"].str.contains("TallTubular", case=False, na=False)
+        ]
+        batteries = batteries.loc[
+            pd.to_numeric(batteries["system_voltage_v"], errors="coerce") == system_voltage_v
         ]
     eligible = batteries.loc[
         pd.to_numeric(batteries["usable_kwh"], errors="coerce") >= required_kwh
@@ -128,8 +138,26 @@ def part4_options(
     gruha_jyothi: bool,
     tariff: float,
     catalogue: pd.DataFrame,
+    longest_cut_minutes: float | None = None,
+    median_cut_minutes: float | None = None,
+    bad_day_cut_minutes: float | None = None,
 ) -> pd.DataFrame:
     monthly_units = estimate_monthly_units(monthly_bill, units_used, tariff)
+    median_cut_minutes = (
+        float(median_cut_minutes)
+        if median_cut_minutes is not None
+        else float(cut_minutes)
+    )
+    longest_cut_minutes = (
+        float(longest_cut_minutes)
+        if longest_cut_minutes is not None
+        else float(cut_minutes)
+    )
+    bad_day_cut_minutes = (
+        float(bad_day_cut_minutes)
+        if bad_day_cut_minutes is not None
+        else float(longest_cut_minutes)
+    )
 
     options = []
     options.append({
@@ -175,10 +203,25 @@ def part4_options(
         if str(device_row["battery_chemistry"]).lower() == "lead_acid"
         else LFP_USABLE_FRACTION
     )
-    required_kwh = must_run_watts * (cut_minutes / 60) / 1000
+    required_kwh = must_run_watts * (median_cut_minutes / 60) / 1000
     if device_row["battery_chemistry"] != "none":
-        lead = choose_battery_option("lead_acid", required_kwh / LEAD_ACID_USABLE_FRACTION, catalogue)
-        lfp = choose_battery_option("lfp", required_kwh / LFP_USABLE_FRACTION, catalogue)
+        system_voltage = float(device_row["system_voltage_v"])
+        lead = (
+            None
+            if system_voltage == 48
+            else choose_battery_option(
+                "lead_acid",
+                required_kwh / LEAD_ACID_USABLE_FRACTION,
+                catalogue,
+                system_voltage,
+            )
+        )
+        lfp = choose_battery_option(
+            "lfp",
+            required_kwh / LFP_USABLE_FRACTION,
+            catalogue,
+            system_voltage,
+        )
         for label, battery in [("Lead-acid battery upgrade", lead), ("LFP battery upgrade", lfp)]:
             if battery is not None:
                 cost = float(battery["price_inr"])
@@ -192,15 +235,33 @@ def part4_options(
                 battery_kwh = float(battery["usable_kwh"])
                 must_run_kw = must_run_watts / 1000
                 runtime_hours = battery_kwh / must_run_kw if must_run_kw > 0 else 0.0
-                monthly_saving = lost_kwh_day * 30 * tariff
+                current_usable_kwh = (
+                    float(device_row["system_voltage_v"])
+                    * float(device_row["battery_capacity_ah"])
+                    / 1000
+                    * (
+                        LEAD_ACID_USABLE_FRACTION
+                        if str(device_row["battery_chemistry"]).lower() == "lead_acid"
+                        else LFP_USABLE_FRACTION
+                    )
+                )
+                extra_usable_kwh = max(0.0, battery_kwh - current_usable_kwh)
+                recoverable_monthly_kwh = min(
+                    lost_kwh_day * 30,
+                    extra_usable_kwh * 30,
+                )
+                monthly_saving = recoverable_monthly_kwh * tariff
                 payback = cost / monthly_saving if monthly_saving > 0 else "does not pay back"
                 saving_formula = (
-                    f"{lost_kwh_day:.2f} kWh/day lost solar x 30 days x "
+                    f"min({lost_kwh_day:.2f} kWh/day lost solar x 30"
+                    f", {extra_usable_kwh:.2f} kWh extra usable x 30)"
+                    f" = {recoverable_monthly_kwh:.2f} kWh/month x "
                     f"INR {tariff:.2f}/kWh = INR {monthly_saving:.0f}/month"
                 )
                 runtime_text = (
                     f"{runtime_hours:.1f} h runtime for {must_run_watts:.0f} W "
-                    f"must-run load vs {cut_minutes:.0f} min area cut"
+                    f"must-run load; median cut {median_cut_minutes:.0f} min"
+                    f", bad day (95th percentile) cut {bad_day_cut_minutes:.0f} min"
                 )
                 options.append({
                     "option": label,
@@ -210,10 +271,12 @@ def part4_options(
                     "monthly_saving_inr": monthly_saving,
                     "payback_months": payback,
                     "lost_solar_kwh_per_month": lost_kwh_day * 30,
+                    "recoverable_lost_solar_kwh_per_month": recoverable_monthly_kwh,
+                    "extra_usable_kwh": extra_usable_kwh,
                     "battery_runtime_hours": runtime_hours,
                     "backup_vs_area_cut": runtime_text,
                     "saving_formula": saving_formula,
-                    "what_it_solves": f"Targets about {required_kwh:.2f} kWh needed by must-run loads through {cut_minutes:.0f} minutes. {runtime_text}.",
+                    "what_it_solves": f"Targets about {required_kwh:.2f} kWh needed by must-run loads through {median_cut_minutes:.0f} minutes. {runtime_text}.",
                     "what_it_does_not_solve": "Does not fix overload or reduce the monthly electricity bill.",
                     "budget_gap_inr": max(0.0, cost - budget),
                 })
@@ -342,6 +405,8 @@ def part4_options(
     table = pd.DataFrame(options)
     for column, default in [
         ("lost_solar_kwh_per_month", 0.0),
+        ("recoverable_lost_solar_kwh_per_month", 0.0),
+        ("extra_usable_kwh", 0.0),
         ("battery_runtime_hours", 0.0),
         ("backup_vs_area_cut", ""),
         ("saving_formula", ""),
@@ -355,6 +420,12 @@ def part4_options(
     )
     table["lost_solar_kwh_per_month"] = pd.to_numeric(
         table["lost_solar_kwh_per_month"], errors="coerce"
+    ).fillna(0.0)
+    table["recoverable_lost_solar_kwh_per_month"] = pd.to_numeric(
+        table["recoverable_lost_solar_kwh_per_month"], errors="coerce"
+    ).fillna(0.0)
+    table["extra_usable_kwh"] = pd.to_numeric(
+        table["extra_usable_kwh"], errors="coerce"
     ).fillna(0.0)
     table["battery_runtime_hours"] = pd.to_numeric(
         table["battery_runtime_hours"], errors="coerce"

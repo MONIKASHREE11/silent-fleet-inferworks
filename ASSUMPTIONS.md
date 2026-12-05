@@ -89,7 +89,7 @@
 - Roof area is converted to kWp as roof area / 8 square metres per kWp when kWp is not directly entered.
 - Lead-acid usable fraction is 50%; LFP usable fraction is 80%.
 - Battery required nominal usable kWh is must-run watts times cut hours. A battery product is selected from catalogue when it is the smallest usable-kWh option covering the requirement.
-- Peenya typical cut length defaults to 300 minutes, the area median cut length in the Stage 3 report.
+- Peenya typical cut length is 30 minutes, recomputed as the median of 1,648 individual Peenya cut-event durations. It replaces the earlier 300-minute median-per-unit approximation.
 - Inverter upgrade is considered only when measured p99 load or must-run watts exceeds the current rated_w at 1.06 times. The 1.19 tolerance measured in E01 analysis is used for sizing the replacement rating.
 - PM Surya Ghar subsidy inputs are INR 30,000 at 1 kWp, INR 60,000 at 2 kWp, and INR 78,000 at 3 kWp or more. The application and rooftop eligibility remain to be checked.
 - Catalogue PV-kit price is INR 42,000/kWp; the tool uses catalogue prices only. The outside full-install 1 kWp quote of INR 1.2–1.3 lakh from the project brief is shown as a warning and is not mixed into payback.
@@ -101,6 +101,9 @@
 - Battery-options monthly saving is estimated from health-card `solar_lost_kwh_per_day` times 30 days times tariff; a missing lost-solar value yields zero saving.
 - Battery runtime is calculated as the catalogue battery's `usable_kwh` divided by must-run watts in kW. It is shown beside the Peenya 300-minute typical-cut comparison.
 - For `area_type == Commercial`, the app shows "domestic tariff assumed" because no commercial tariff was verified.
+- Peenya cut durations are recomputed from all individual valid in-period cut events: 1,648 events. Median 30 minutes, 75th percentile 50 minutes, 95th percentile 100 minutes, longest 305 minutes. "Typical" uses 30 minutes and "bad day" uses 100 minutes in battery runtime comparisons.
+- Battery extra usable kWh equals the catalogue battery's usable_kwh minus the existing battery bank's usable kWh. The daily recovered-solar cap is that extra usable kWh; monthly cap is extra usable kWh x 30 days. Lost-solar saving is min(lost solar kWh/day x 30, extra usable kWh x 30) x tariff.
+- For a 48 V hybrid, only BAT-LFP-48-50 and BAT-LFP-48-100 are eligible; 12 V lead-acid options are not offered.
 - Each modeled saving is accompanied by a plain saving formula; options with no modeled saving show "No modeled monthly saving; payback does not apply."
 
 ## Stage 4 sources

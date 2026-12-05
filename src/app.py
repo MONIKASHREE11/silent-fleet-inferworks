@@ -13,7 +13,9 @@ from src.part4 import (
     DEFAULT_LOAD_WATTS,
     DEFAULT_TARIFF,
     MONTHLY_YIELD_KWH_PER_KWP,
-    PEENYA_TYPICAL_CUT_MINUTES,
+    PEENYA_MEDIAN_CUT_MINUTES,
+    PEENYA_P95_CUT_MINUTES,
+    PEENYA_LONGEST_CUT_MINUTES,
     part4_options,
     peenya_roster,
 )
@@ -42,7 +44,7 @@ demo_defaults = {
         "bill": 6500,
         "budget": 100000,
         "roof": 2.0,
-        "cuts": PEENYA_TYPICAL_CUT_MINUTES,
+        "cuts": PEENYA_MEDIAN_CUT_MINUTES,
     },
     "SV-0013": {
         "bill": 5000,
@@ -54,7 +56,7 @@ demo_defaults = {
         "bill": 3000,
         "budget": 20000,
         "roof": 0.0,
-        "cuts": PEENYA_TYPICAL_CUT_MINUTES,
+        "cuts": PEENYA_MEDIAN_CUT_MINUTES,
     },
 }
 
@@ -108,9 +110,15 @@ with left:
         step=0.5,
     )
     cut_minutes = st.number_input(
-        "Average power-cut length (minutes)",
+        "Area median power-cut length (minutes)",
         min_value=5,
         value=int(defaults["cuts"]),
+        step=5,
+    )
+    longest_cut_minutes = st.number_input(
+        "Bad day 95th percentile cut (minutes)",
+        min_value=5,
+        value=PEENYA_P95_CUT_MINUTES,
         step=5,
     )
     gruha = st.checkbox("Gruha Jyothi yes/no", value=False)
@@ -161,6 +169,9 @@ options = part4_options(
     gruha_jyothi=bool(gruha),
     tariff=float(tariff),
     catalogue=catalogue,
+    median_cut_minutes=float(cut_minutes),
+    longest_cut_minutes=float(longest_cut_minutes),
+    bad_day_cut_minutes=PEENYA_P95_CUT_MINUTES,
 )
 
 st.subheader("Options")
@@ -184,6 +195,14 @@ display["lost_solar_kwh_per_month"] = display["lost_solar_kwh_per_month"].apply(
 display["battery_runtime_hours"] = display["battery_runtime_hours"].apply(
     lambda value: f"{float(value):.1f} h"
 )
+display["extra_usable_kwh"] = display["extra_usable_kwh"].apply(
+    lambda value: f"{float(value):.2f} kWh"
+)
+display["recoverable_lost_solar_kwh_per_month"] = display[
+    "recoverable_lost_solar_kwh_per_month"
+].apply(
+    lambda value: f"{float(value):.1f} kWh/month"
+)
 if str(device_row.get("area_type", "")).lower() == "commercial":
     st.warning("domestic tariff assumed")
 st.dataframe(
@@ -193,6 +212,7 @@ st.dataframe(
         "what_it_solves", "what_it_does_not_solve", "budget_gap_inr",
         "lost_solar_kwh_per_month", "battery_runtime_hours",
         "backup_vs_area_cut", "saving_formula",
+        "extra_usable_kwh", "recoverable_lost_solar_kwh_per_month",
     ]],
     use_container_width=True,
 )
