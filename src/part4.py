@@ -179,6 +179,28 @@ def part4_options(
         else float(longest_cut_minutes)
     )
 
+    e01_readings = (
+        float(pd.to_numeric(pd.Series([health_row.get("e01_count", 0)]), errors="coerce").fillna(0).iloc[0])
+        if health_row is not None
+        else 0.0
+    )
+    e03_readings = (
+        float(pd.to_numeric(pd.Series([health_row.get("e03_count", 0)]), errors="coerce").fillna(0).iloc[0])
+        if health_row is not None
+        else 0.0
+    )
+    first95_hour = (
+        pd.to_numeric(pd.Series([health_row.get("first95_soc_hour", np.nan)]), errors="coerce").iloc[0]
+        if health_row is not None
+        else np.nan
+    )
+    battery_full_early = (
+        health_row is not None
+        and (
+            bool(health_row.get("regular_solar_saturation", False))
+            or (pd.notna(first95_hour) and float(first95_hour) <= 11.0)
+        )
+    )
     options = []
     options.append({
         "option": "Buy nothing new",
@@ -187,38 +209,16 @@ def part4_options(
         "cost_after_subsidy_inr": 0,
         "monthly_saving_inr": 0,
         "payback_months": 0,
+        "e01_readings": e01_readings,
+        "e03_readings": e03_readings,
+        "fault_data_available": health_row is not None,
+        "has_faults": e01_readings > 0 or e03_readings > 0,
         "what_it_solves": "No new purchase; preserve proven equipment.",
         "what_it_does_not_solve": "Overload, ageing battery or backup deficit remains.",
         "budget_gap_inr": max(0.0, 0 - budget),
     })
 
-    waste_solar = bool(
-        health_row is not None
-        and (
-            bool(health_row.get("regular_solar_saturation", False))
-            or str(device_row.get("output_priority", "")) == "utility_first"
-            or (
-                pd.notna(health_row.get("first95_soc_hour", np.nan))
-                and float(health_row.get("first95_soc_hour", 24)) <= 11
-            )
-        )
-    )
-    e01_readings = (
-        float(pd.to_numeric(pd.Series([health_row.get("e01_count", 0)]), errors="coerce").fillna(0).iloc[0])
-        if health_row is not None
-        else 0.0
-    )
-    p99_load_rated = (
-        float(pd.to_numeric(pd.Series([health_row.get("p99_load_rated_w", np.nan)]), errors="coerce").iloc[0])
-        if health_row is not None
-        else np.nan
-    )
-    has_overload_evidence = e01_readings > 0 or (
-        pd.notna(p99_load_rated) and p99_load_rated >= 1.0
-    )
-    if has_overload_evidence or (
-        device_row["system_type"] == "solar_hybrid" and waste_solar
-    ):
+    if e01_readings > 100:
         item = catalogue_lookup(catalogue, "SVC-CONFIG")
         cost = float(item["price_inr"])
         options.append({
@@ -231,9 +231,7 @@ def part4_options(
             "payback_months": "fixes cause first",
             "what_it_solves": (
                 "Checks installation settings and load behavior first, addressing "
-                "the cause of E01 readings or high p99 loading before hardware."
-                if has_overload_evidence
-                else "Checks charging/output priorities that waste solar or draw utility power."
+                "the cause of substantial E01 overload evidence before hardware."
             ),
             "what_it_does_not_solve": "Does not itself increase inverter rating or battery capacity.",
             "budget_gap_inr": max(0.0, cost - budget),
@@ -420,6 +418,7 @@ def part4_options(
     if roof_kwp > 0 and has_existing_hybrid_panels and at_model_max_pv:
         options.append({
             "option": "Panels already at maximum",
+            "battery_full_early": battery_full_early,
             "cost_inr": 0,
             "subsidy_inr": 0,
             "subsidy_note": "",
@@ -506,6 +505,7 @@ def part4_options(
     elif roof_kwp > 0 and at_model_max_pv:
         options.append({
             "option": "Panels already at maximum",
+            "battery_full_early": battery_full_early,
             "cost_inr": 0,
             "subsidy_inr": 0,
             "cost_after_subsidy_inr": 0,
@@ -658,9 +658,40 @@ def part4_options(
 
 
 def recommendation_line(table: pd.DataFrame) -> str:
-    if table["option"].eq("Settings and load visit (SVC-CONFIG)").any():
+    baseline = table.loc[table["option"] == "Buy nothing new"]
+    e01_readings = (
+        float(baseline.iloc[0].get("e01_readings", 0))
+        if len(baseline)
+        else 0.0
+    )
+    if (
+        e01_readings > 100
+        and table["option"].eq("Settings and load visit (SVC-CONFIG)").any()
+    ):
         return "Start with the INR 600 visit; hardware only if it still trips."
-    nothing = table.loc[table["option"] == "Buy nothing new"]
-    if len(nothing):
+    full_early = table.loc[table["option"] == "Panels already at maximum"]
+    if (
+        len(full_early)
+        and full_early["battery_full_early"].fillna(False).astype(bool).any()
+    ):
+        return (
+            "Panels are already at maximum; more panels won't help. Run heavy "
+            "loads in the daytime; a bigger battery is a comfort upgrade, not a saving."
+        )
+    no_faults = (
+        len(baseline)
+        and bool(baseline.iloc[0].get("fault_data_available", False))
+        and not bool(baseline.iloc[0].get("has_faults", True))
+    )
+    paid_options = table.loc[pd.to_numeric(table["cost_inr"], errors="coerce") > 0]
+    has_positive_payback = pd.to_numeric(
+        paid_options["payback_months"], errors="coerce"
+    ).gt(0).any()
+    if no_faults and not has_positive_payback:
+        return (
+            "Buy nothing new. Nothing here pays back. If you add heavy loads "
+            "later, check the inverter rating first."
+        )
+    if len(baseline):
         return "Start with buy nothing new unless a measured shortage or overload is confirmed."
     return "No clear purchase meets the measured needs."
